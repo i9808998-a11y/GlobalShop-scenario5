@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global E-Commerce Demo</title>
+    <style>
+        /* --- Basic Reset & Layout --- */
+        :root {
+            --primary-bg: #f3f3f3;
+            --primary-color: #131921;
+            --secondary-bg: #ffffff;
+            --secondary-color: #565959;
+            --accent-color: #ff9900;
+            --header-footer-bg: #232f3e;
+            --header-footer-color: #ffffff;
+            --font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-family);
+            background-color: var(--primary-bg);
+            color: var(--primary-color);
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header, footer {
+            background-color: var(--header-footer-bg);
+            color: var(--header-footer-color);
+            padding: 1rem 0;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--header-footer-color);
+            text-decoration: none;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            display: flex;
+            max-width: 600px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 4px 0 0 4px;
+        }
+        .search-bar button {
+            padding: 0.5rem 1rem;
+            border: none;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .country-selector {
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--header-footer-color);
+            background-color: var(--header-footer-bg);
+            color: var(--header-footer-color);
+            font-size: 1rem;
+        }
+        
+        /* --- Cart Icon --- */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 5px;
+        }
+        .cart-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--header-footer-color);
+        }
+        .cart-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* --- Category Navigation --- */
+        .category-nav {
+            background-color: var(--secondary-bg);
+            border-bottom: 1px solid #ddd;
+            padding: 0 1rem;
+        }
+        .category-nav ul {
+            display: flex;
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow-x: auto;
+        }
+        .category-nav li {
+            margin-right: 1rem;
+        }
+        .category-nav a {
+            display: block;
+            color: var(--primary-color);
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .category-nav a:hover {
+            background-color: #f0f0f0;
+        }
+        .category-nav a.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        main {
+            padding: 2rem 0;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background-color: var(--secondary-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card img {
+            max-width: 100%;
+            height: 200px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .product-card h3 {
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+        }
+
+        .product-card p {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .product-card button {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        /* --- Cart Sidebar --- */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px; /* Hidden off-screen */
+            width: 400px;
+            height: 100%;
+            background-color: var(--secondary-bg);
+            box-shadow: -2px 0 8px rgba(0,0,0,0.2);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-sidebar.open {
+            right: 0;
+        }
+        .cart-header {
+            padding: 1rem;
+            background-color: var(--header-footer-bg);
+            color: var(--header-footer-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-close-btn {
+            background: none;
+            border: none;
+            color: var(--header-footer-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 1rem;
+        }
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-right: 1rem;
+        }
+        .cart-item-details {
+            flex-grow: 1;
+        }
+        .cart-item-title {
+            font-weight: bold;
+        }
+        .cart-item-price {
+            color: var(--secondary-color);
+        }
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-item-quantity button {
+            background-color: #eee;
+            border: 1px solid #ccc;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        .cart-footer {
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+        .cart-subtotal {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .cart-checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .cart-empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--secondary-color);
+        }
+        
+        /* --- Color Themes --- */
+        body.theme-usa { --accent-color: #ff9900; }
+        body.theme-india { --primary-bg: #fdf6e3; --header-footer-bg: #b31717; --accent-color: #138808; }
+        body.theme-japan { --primary-bg: #f0f0f0; --primary-color: #333; --header-footer-bg: #bc002d; --accent-color: #bc002d; }
+        body.theme-china { --primary-bg: #ffebeb; --header-footer-bg: #c41e3a; --accent-color: #ffde00; }
+        body.theme-spain { --primary-bg: #f8f4e6; --header-footer-bg: #c41e3a; --accent-color: #f1bf00; }
+        body.theme-france { --primary-bg: #e8f4f8; --header-footer-bg: #002395; --accent-color: #ed2939; }
+        body.theme-uae { --primary-bg: #f5f5f5; --header-footer-bg: #00732f; --accent-color: #ff0000; }
+        
+        body[dir="rtl"] .header-content { flex-direction: row-reverse; }
+        body[dir="rtl"] .search-bar { direction: ltr; }
+        body[dir="rtl"] footer { text-align: right; }
+        body[dir="rtl"] .cart-sidebar { right: auto; left: -400px; }
+        body[dir="rtl"] .cart-sidebar.open { left: 0; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo" data-i18n="logo">GlobalShop</a>
+                <div class="search-bar">
+                    <input type="text" data-i18n-placeholder="search_placeholder">
+                    <button data-i18n="search_button">Search</button>
+                </div>
+                <div class="header-actions">
+                    <select class="country-selector" id="countrySelector">
+                        <option value="usa">🇺🇸 USA / English</option>
+                        <optgroup label="🇮🇳 India / भारत">
+                            <option value="india-hi">हिन्दी (Hindi)</option>
+                            <option value="india-ta">தமிழ் (Tamil)</option>
+                            <option value="india-te">తెలుగు (Telugu)</option>
+                            <option value="india-ml">മലയാളം (Malayalam)</option>
+                        </optgroup>
+                        <option value="japan">🇯🇵 Japan / 日本語</option>
+                        <option value="china">🇨🇳 China / 中文</option>
+                        <option value="spain">🇪🇸 Spain / Español</option>
+                        <option value="france">🇫🇷 France / Français</option>
+                        <option value="uae">🇦🇪 UAE / العربية</option>
+                    </select>
+                    <div class="cart-icon" id="cartIcon">
+                        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="category-nav">
+        <div class="container">
+            <ul>
+                <li><a href="#" data-category="all" class="active" data-i18n="category_all">All Products</a></li>
+                <li><a href="#" data-category="electronics" data-i18n="category_electronics">Electronics</a></li>
+                <li><a href="#" data-category="fashion" data-i18n="category_fashion">Fashion</a></li>
+                <li><a href="#" data-category="home" data-i18n="category_home">Home & Kitchen</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be dynamically inserted here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2 data-i18n="cart_title">Shopping Cart</h2>
+            <button class="cart-close-btn" id="cartCloseBtn">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically inserted here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-subtotal">
+                <span data-i18n="cart_subtotal">Subtotal:</span>
+                <span id="cartSubtotal">$0.00</span>
+            </div>
+            <button class="cart-checkout-btn" data-i18n="cart_checkout">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p data-i18n="footer_text">&copy; 2024 GlobalShop. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- PRODUCT DATA ---
+        const allProducts = [
+            // Electronics
+            { id: 1, title_key: "product1_title", desc_key: "product1_desc", price: 99.99, img: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQO80VjKrnYE2bidIH9QoFizOeRqCOR4qJQh4y_WlhGyZr6ooPZE2blZmj6KGOkdmD2Ztl51-usPNHa-HehUHH6VHBQrLlw5Z7YNcQBKn5Sqe_8EKMrTTo3Qw", category: "electronics" },
+            { id: 2, title_key: "product2_title", desc_key: "product2_desc", price: 249.99, img: "data:image/webp;base64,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", category: "electronics" },
+            { id: 3, title_key: "product3_title", desc_key: "product3_desc", price: 79.99, img: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSr6ymrjQKYdsNPW4vvA8G7ya9-jc65d5JP3MiBLvO7qiatUEDQhO0E9J4m-EVGNzUCnUQr3x031jM9YmGj2b-rR8dGm_EsW_u4CNwQJM7lU62R-PkX61LjdzMgBHcKLpGYhwFekFBPUw&usqp=CAc", category: "electronics" },
+            { id: 8, title_key: "product8_title", desc_key: "product8_desc", price: 999.00, img: "data:image/webp;base64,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", category: "electronics" },
+            { id: 9, title_key: "product9_title", desc_key: "product9_desc", price: 450.50, img: "data:image/webp;base64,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", category: "electronics" },
+            { id: 10, title_key: "product10_title", desc_key: "product10_desc", price: 799.00, img: "data:image/webp;base64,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", category: "electronics" },
+            // Fashion
+            { id: 4, title_key: "product4_title", desc_key: "product4_desc", price: 120.00, img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQXTsbzo3y8t5VvNMZkGgmytNUGxjXxA8iAHTD7sh2zftey0QZpGRD2nYeEnGUjNZZ5hThxtyVPmUkwAZ5oAJwvpKjTauh-QJdRoATga6kN_w77Gf3l1-9WFfc", category: "fashion" },
+            { id: 5, title_key: "product5_title", desc_key: "product5_desc", price: 350.00, img: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS_Xm2D8jBbUlmKEJTH6ND2W-Oe7MamK-0qAISWYPNKlFiGAsGp2lzUF3N5iIH0bzznUIZ4CF9FDh_BuK4377WLvVkkA5hKa3QE5_oAxuiT", category: "fashion" },
+            { id: 11, title_key: "product11_title", desc_key: "product11_desc", price: 25.00, img: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTXH4et3TSTbJOTC_DXYL5qJwF5VdnNG430A777i1VqwPs02Ek8u2SS2Y_sL-lY8tz0qbkL62RuN8WcjcPZTICdL07PJwscr8zk3C3hDR5bF-yiRNVbgYnI7Q", category: "fashion" },
+            { id: 12, title_key: "product12_title", desc_key: "product12_desc", price: 90.00, img: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQI_AqobNhBMXuj9PBUhJR0WwmYNme452oO4g7iV98bRJyaZEW33zFsFwA8STjJtWwYcyHzW2gZ7iSOmk3zQDN0kQiI5qqj-sGeozf-6Nhj8Say_D4PI1qZ", category: "fashion" },
+            { id: 13, title_key: "product13_title", desc_key: "product13_desc", price: 150.00, img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQAS0nXx6SSoeoJitqyqmHhh7um7QECywnz6sFfZ6bmzUAFf5W4e4mC-h5ObZCFgU9LMmGnV2Idt5gNwaFwR3SVbF-hbQgyGqoMwiDUbY1nSYYkEkVdo806FA", category: "fashion" },
+            // Home & Kitchen
+            { id: 6, title_key: "product6_title", desc_key: "product6_desc", price: 89.50, img: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcR5x0xZwLJFRsOd1h7GaKRBCPF3Xj-8U0W7G04IKXKz-FeT7Vxa6o4gN8sk99k-XscFdIPrOI7bbDeKB3--q03Ww8yLwu4b-NDb7VoVjnnfSwR-F1hpLfTfMA", category: "home" },
+            { id: 7, title_key: "product7_title", desc_key: "product7_desc", price: 45.00, img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRP_r0McsjsLWMNnkCdYP-fvC2z8RAGFjZ8cGU50ymf-GLzSZLnt4hFQNza3WL77KoW231q1LSFbhGOiLcIpSmr3eT4_cSZvx4zNcUXfzu1dUlgJw-nO2T0", category: "home" },
+            { id: 14, title_key: "product14_title", desc_key: "product14_desc", price: 120.00, img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTJqKjyzSYVWCOgAWpeZXVk1x4wbqv9cCsY-UdyXD-4NZ4zxaVMwkvMBGSlIKLBse7mFD7HXWWXzpwlSib6RnljVD-pOo1Y3329xG-PbqY", category: "home" },
+            { id: 15, title_key: "product15_title", desc_key: "product15_desc", price: 35.00, img: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcS2Za1elH5XcjlbL52QB-_VBDlsVDo1Q1fTfuYIFcztljnb4YTPYeACdwMN1YNsYocx9DeVELVGLs-I0fq8msUuDIJR6aAs5LM-ZEvQn1VTLycyQICbuPvR", category: "home" },
+            { id: 16, title_key: "product16_title", desc_key: "product16_desc", price: 60.00, img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSuUzQQpeRr12ODDomqBmrCqkkiVUQuZO-eDeq6XxyBpVIwJlkv7iU9yNoJsQiNf5b9XuqTgzGYNeUuaGyixP4hdS6JtlKHJ-x9VqLGuEbaT-Dt4wLToMGD2l0", category: "home" },
+        ];
+
+        // --- TRANSLATION DATA (Full list) ---
+        const translations = {
+            usa: {
+                language: 'en', direction: 'ltr',
+                logo: "GlobalShop", search_placeholder: "Search for products...", search_button: "Search",
+                category_all: "All Products", category_electronics: "Electronics", category_fashion: "Fashion", category_home: "Home & Kitchen",
+                product1_title: "Wireless Headphones", product1_desc: "High-fidelity sound with active noise cancellation.",
+                product2_title: "Smart Watch", product2_desc: "Track your fitness and stay connected on the go.",
+                product3_title: "4K Webcam", product3_desc: "Crystal clear video for professional streaming.",
+                product4_title: "Running Shoes", product4_desc: "Lightweight and comfortable for any terrain.",
+                product5_title: "Leather Jacket", product5_desc: "Classic style with modern durability.",
+                product6_title: "Coffee Maker", product6_desc: "Brew the perfect cup every morning.",
+                product7_title: "Blender", product7_desc: "Powerful motor for smoothies and soups.",
+                product8_title: "Laptop", product8_desc: "High-performance laptop for work and play.",
+                product9_title: "Drone", product9_desc: "Capture stunning aerial photos and videos.",
+                product10_title: "Smartphone", product10_desc: "The latest in mobile technology.",
+                product11_title: "Cotton T-Shirt", product11_desc: "Soft, breathable, and perfect for everyday wear.",
+                product12_title: "Denim Jeans", product12_desc: "A classic fit for any occasion.",
+                product13_title: "Sunglasses", product13_desc: "Protect your eyes with style.",
+                product14_title: "Microwave Oven", product14_desc: "Quick and easy meal preparation.",
+                product15_title: "Toaster", product15_desc: "Perfectly browned toast every time.",
+                product16_title: "Dinner Plate Set", product16_desc: "Elegant design for your dining table.",
+                cart_title: "Shopping Cart", cart_empty_message: "Your cart is empty.", cart_subtotal: "Subtotal:", cart_checkout: "Proceed to Checkout", add_to_cart: "Add to Cart",
+                footer_text: "&copy; 2024 GlobalShop. All Rights Reserved."
+            },
+            "india-hi": {
+                language: 'hi', direction: 'ltr',
+                logo: "ग्लोबलशॉप", search_placeholder: "उत्पाद खोजें...", search_button: "खोजें",
+                category_all: "सभी उत्पाद", category_electronics: "इलेक्ट्रॉनिक्स", category_fashion: "फैशन", category_home: "घर और रसोई",
+                product1_title: "वायरलेस हेडफ़ोन", product1_desc: "एक्टिव नॉइज़ कैंसिलेशन के साथ हाई-फिडेलिटी साउंड।",
+                product2_title: "स्मार्ट वॉच", product2_desc: "अपनी फिटनेस ट्रैक करें और चलते-फिरते कनेक्टेड रहें।",
+                product3_title: "4K वेबकैम", product3_desc: "पेशेवर स्ट्रीमिंग के लिए क्रिस्टल क्लियर वीडियो।",
+                product4_title: "रनिंग शूज", product4_desc: "किसी भी इलाके के लिए हल्के और आरामदायक।",
+                product5_title: "लेदर जैकेट", product5_desc: "आधुनिक टिकाऊपन के साथ क्लासिक स्टाइल।",
+                product6_title: "कॉफी मेकर", product6_desc: "हर सुबह एकदम सही कप ब्रू करें।",
+                product7_title: "ब्लेंडर", product7_desc: "स्मूदी और सूप के लिए शक्तिशाली मोटर।",
+                product8_title: "लैपटॉप", product8_desc: "काम और खेल के लिए हाई-परफॉर्मेंस लैपटॉप।",
+                product9_title: "ड्रोन", product9_desc: "शानदार हवाई फोटो और वीडियो कैप्चर करें।",
+                product10_title: "स्मार्टफोन", product10_desc: "नवीनतम मोबाइल तकनीक।",
+                product11_title: "कॉटन टी-शर्ट", product11_desc: "रोजाना पहनने के लिए नरम, सांस लेने वाला और उत्तम।",
+                product12_title: "डेनिम जींस", product12_desc: "किसी भी अवसर के लिए एक क्लासिक फिट।",
+                product13_title: "धूप का चश्मा", product13_desc: "स्टाइल के साथ अपनी आँखों की रक्षा करें।",
+                product14_title: "माइक्रोवेव ओवन", product14_desc: "त्वरित और आसान भोजन तैयारी।",
+                product15_title: "टोस्टर", product15_desc: "हर बार पूरी तरह से भूरे टोस्ट।",
+                product16_title: "डिनर प्लेट सेट", product16_desc: "आपकी डाइनिंग टेबल के लिए सुंदर डिज़ाइन।",
+                cart_title: "खरीदारी की टोकरी", cart_empty_message: "आपकी टोकरी खाली है।", cart_subtotal: "उप-योग:", cart_checkout: "चेकआउट पर जाएं", add_to_cart: "कार्ट में जोड़ें",
+                footer_text: "&copy; 2024 ग्लोबलशॉप. सर्वाधिकार सुरक्षित।"
+            },
+            "india-ta": {
+                language: 'ta', direction: 'ltr',
+                logo: "குளோபல்ஷாப்", search_placeholder: "தயாரிப்புகளைத் தேடுங்கள்...", search_button: "தேடு",
+                category_all: "அனைத்து தயாரிப்புகளும்", category_electronics: "மின்னணுவியல்", category_fashion: "ஃபேஷன்", category_home: "வீடு & சமையலறை",
+                product1_title: "வயர்லெஸ் ஹெட்ஃபோன்கள்", product1_desc: "செயலில் இரைச்சல் ரத்து செய்தலுடன் உயர் நம்பகத்தன்மை ஒலி.",
+                product2_title: "ஸ்மார்ட் வாட்ச்", product2_desc: "உங்கள் உடற்பயிற்சியைக் கண்காணிக்கவும், நடமாட்டத்தில் இணைக்கப்பட்டிருக்கவும்.",
+                product3_title: "4K வெப்கேம்", product3_desc: "தொழில்முறை ஸ்ட்ரீமிங்கிற்கு படிகம் போன்ற தெளிவான வீடியோ.",
+                product4_title: "ஓடும் ஷூக்கள்", product4_desc: "எந்தவொரு நிலப்பரப்பிற்கும் இலகுரகமான மற்றும் வசதியானது.",
+                product5_title: "தோல் ஜாக்கெட்", product5_desc: "நவீன ஆயுளுடன் கிளாசிக் ஸ்டைல்.",
+                product6_title: "காபி மேக்கர்", product6_desc: "ஒவ்வொரு காலையும் சரியான கப்பை ஊற்றுங்கள்.",
+                product7_title: "பிளெண்டர்", product7_desc: "ஸ்மூத்திகள் மற்றும் சூப்புகளுக்கு சக்திவாய்ந்த மோட்டார்.",
+                product8_title: "லேப்டாப்", product8_desc: "வேலை மற்றும் விளையாட்டிற்கான உயர் செயல்திறன் கொண்ட லேப்டாப்.",
+                product9_title: "ட்ரோன்", product9_desc: "அற்புதமான வான் புகைப்படங்களையும் வீடியோக்களையும் பிடிக்கவும்.",
+                product10_title: "ஸ்மார்ட்போன்", product10_desc: "சமீபத்திய மொபைல் தொழில்நுட்பம்.",
+                product11_title: "காட்டன் டீ-ஷர்ட்", product11_desc: "தினசரி அணிவதற்கு மென்மையான, சுவாசிக்கக்கூடிய மற்றும் சிறந்தது.",
+                product12_title: "டெனிம் ஜீன்ஸ்", product12_desc: "எந்தவொரு சந்தர்ப்பத்திற்கும் ஒரு கிளாசிக் பொருத்தம்.",
+                product13_title: "சன்கிளாஸ்", product13_desc: "ஸ்டைலுடன் உங்கள் கண்களைப் பாதுகாக்கவும்.",
+                product14_title: "மைக்ரோவேவ் ஓவன்", product14_desc: "வேகமான மற்றும் எளிதான உணவு தயாரிப்பு.",
+                product15_title: "டோஸ்டர்", product15_desc: "ஒவ்வொரு முறையும் முழுமையாக பழுப்பு நிற டோஸ்ட்.",
+                product16_title: "டின்னர் தட்டு தொகுப்பு", product16_desc: "உங்கள் உணவு மேசைக்கு அழகான வடிவமைப்பு.",
+                cart_title: "ஷாப்பிங் கார்ட்", cart_empty_message: "உங்கள் கார்ட் காலியாக உள்ளது.", cart_subtotal: "துணைமொத்தம்:", cart_checkout: "செக்அவுட்டிற்குச் செல்லுங்கள்", add_to_cart: "கார்ட்டில் சேர்க்கவும்",
+                footer_text: "&copy; 2024 குளோபல்ஷாப். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை."
+            },
+            "india-te": {
+                language: 'te', direction: 'ltr',
+                logo: "గ్లోబల్‌షాప్", search_placeholder: "ఉత్పత్తుల కోసం శోధించండి...", search_button: "శోధించండి",
+                category_all: "అన్ని ఉత్పత్తులు", category_electronics: "ఎలక్ట్రానిక్స్", category_fashion: "ఫ్యాషన్", category_home: "హోమ్ & కిచెన్",
+                product1_title: "వైర్‌లెస్ హెడ్‌ఫోన్‌లు", product1_desc: "యాక్టివ్ నాయిస్ క్యాన్సిలేషన్‌తో హై-ఫిడెలిటీ సౌండ్.",
+                product2_title: "స్మార్ట్ వాచ్", product2_desc: "మీ ఫిట్‌నెస్‌ను ట్రాక్ చేయండి మరియు ప్రయాణిస్తున్నప్పుడు కనెక్ట్ చేయబడి ఉండండి.",
+                product3_title: "4K వెబ్‌క్యామ్", product3_desc: "ప్రొఫెషనల్ స్ట్రీమింగ్ కోసం క్రిస్టల్ క్లియర్ వీడియో.",
+                product4_title: "రన్నింగ్ షూస్", product4_desc: "ఏ భూభాగానికైనా తేలికైన మరియు సౌకర్యవంతమైనది.",
+                product5_title: "లెదర్ జాకెట్", product5_desc: "ఆధునిక టెక్కత్‌తో క్లాసిక్ శైలి.",
+                product6_title: "కాఫీ మేకర్", product6_desc: "ప్రతి ఉదయం ఖచ్చితమైన కప్పును బ్రూ చేయండి.",
+                product7_title: "బ్లెండర్", product7_desc: "స్మూతీలు మరియు సూప్‌ల కోసం శక్తివంతమైన మోటార్.",
+                product8_title: "ల్యాప్‌టాప్", product8_desc: "పని మరియు ఆట కోసం అధిక-పనితీరు ల్యాప్‌టాప్.",
+                product9_title: "డ్రోన్", product9_desc: "అద్భుతమైన వైమానిక ఫోటోలు మరియు వీడియోలను సంగ్రహించండి.",
+                product10_title: "స్మార్ట్‌ఫోన్", product10_desc: "తాజా మొబైల్ టెక్నాలజీ.",
+                product11_title: "కాటన్ టీ-షర్ట్", product11_desc: "రోజువారీ ధరించడానికి మృదువైన, గాలితో నిండిన మరియు ఖచ్చితమైనది.",
+                product12_title: "డెనిమ్ జీన్స్", product12_desc: "ఏ సందర్భానికైనా ఒక క్లాసిక్ ఫిట్.",
+                product13_title: "సన్‌గ్లాసెస్", product13_desc: "స్టైల్‌తో మీ కళ్ళను రక్షించండి.",
+                product14_title: "మైక్రోవేవ్ ఓవెన్", product14_desc: "త్వరిత మరియు సులభమైన భోజనం తయారీ.",
+                product15_title: "టోస్టర్", product15_desc: "ప్రతిసారి ఖచ్చితమైన గోధుమ రంగు టోస్ట్.",
+                product16_title: "డిన్నర్ ప్లేట్ సెట్", product16_desc: "మీ భోజనపు టేబుల్ కోసం అందమైన డిజైన్.",
+                cart_title: "షాపింగ్ కార్ట్", cart_empty_message: "మీ కార్ట్ ఖాళీగా ఉంది.", cart_subtotal: "ఉపమొత్తం:", cart_checkout: "చెకౌట్‌కు వెళ్ళండి", add_to_cart: "కార్ట్‌కి జోడించండి",
+                footer_text: "&copy; 2024 గ్లోబల్‌షాప్. అన్ని హక్కులు ప్రత్యేకించబడ్డాయి."
+            },
+            "india-ml": {
+                language: 'ml', direction: 'ltr',
+                logo: "ഗ്ലോബൽഷോപ്പ്", search_placeholder: "ഉൽപ്പന്നങ്ങൾക്കായി തിരയുക...", search_button: "തിരയുക",
+                category_all: "എല്ലാ ഉൽപ്പന്നങ്ങളും", category_electronics: "ഇലക്ട്രോണിക്സ്", category_fashion: "ഫാഷൻ", category_home: "വീട് & അടുക്കള",
+                product1_title: "വയർലെസ് ഹെഡ്ഫോണുകൾ", product1_desc: "ആക്റ്റീവ് നോയ്‌സ് കാൻസലേഷനോടുകൂടിയ ഹൈ-ഫിഡിലിറ്റി ശബ്ദം.",
+                product2_title: "സ്മാർട്ട് വാച്ച്", product2_desc: "നിങ്ങളുടെ ഫിറ്റ്‌നസ് ട്രാക്കുചെയ്യുകയും യാത്രയിൽ ബന്ധപ്പെട്ടിരിക്കുകയും ചെയ്യുക.",
+                product3_title: "4K വെബ്‌കാം", product3_desc: "പ്രൊഫഷണൽ സ്ട്രീമിംഗിനുള്ള ക്രിസ്റ്റൽ ക്ലിയർ വീഡിയോ.",
+                product4_title: "റണ്ണിംഗ് ഷൂസ്", product4_desc: "ഏത് ഭൂപ്രദേശത്തിനും ഇളം ഭാരവും സൗകര്യപ്രദവും.",
+                product5_title: "ലെതർ ജാക്കറ്റ്", product5_desc: "ആധുനിക ദീർഘായുസ്സുള്ള ക്ലാസിക് ശൈലി.",
+                product6_title: "കാപ്പി മേക്കർ", product6_desc: "ഓരോ രാവിലും പരിപൂർണ്ണമായ കപ്പ് തയ്യാറാക്കുക.",
+                product7_title: "ബ്ലെൻഡർ", product7_desc: "സ്മൂത്തികൾക്കും സൂപ്പുകൾക്കും ശക്തിയേറിയ മോട്ടോർ.",
+                product8_title: "ലാപ്‌ടോപ്പ്", product8_desc: "ജോലിക്കും കളിക്കും ഉയർന്ന പ്രകടനമുള്ള ലാപ്‌ടോപ്പ്.",
+                product9_title: "ഡ്രോൺ", product9_desc: "മനോഹരമായ വ്യോമ ഫോട്ടോകളും വീഡിയോകളും പകർത്തുക.",
+                product10_title: "സ്മാർട്ട്ഫോൺ", product10_desc: "ഏറ്റവും പുതിയ മൊബൈൽ സാങ്കേതികവിദ്യ.",
+                product11_title: "കോട്ടൺ ടി-ഷർട്ട്", product11_desc: "ദൈനംദിന ഉപയോഗത്തിന് മൃദുവും വായുസഞ്ചാരം നിർവഹിക്കുന്നതും നല്ലതും.",
+                product12_title: "ഡെനിം ജീൻസ്", product12_desc: "ഏത് അവസരത്തിനും അനുയോജ്യമായ ഒരു ക്ലാസിക് ഫിറ്റ്.",
+                product13_title: "സൺഗ്ലാസുകൾ", product13_desc: "ശൈലിയോടെ നിങ്ങളുടെ കണ്ണുകളെ സംരക്ഷിക്കുക.",
+                product14_title: "മൈക്രോവേവ് അവൻ", product14_desc: "വേഗത്തിലും എളുപ്പത്തിലും ഭക്ഷണം തയ്യാറാക്കൽ.",
+                product15_title: "ടോസ്റ്റർ", product15_desc: "ഓരോ തവണയും പൂർണ്ണമായും തവിട്ടുനിറഞ്ഞ ടോസ്റ്റ്.",
+                product16_title: "ഡിന്നർ പ്ലേറ്റ് സെറ്റ്", product16_desc: "നിങ്ങളുടെ ഡൈനിംഗ് ടേബിളിന് മനോഹരമായ ഡിസൈൻ.",
+                cart_title: "ഷോപ്പിംഗ് കാർട്ട്", cart_empty_message: "നിങ്ങളുടെ കാർട്ട് ശൂന്യമാണ്.", cart_subtotal: "ഉപമൊത്തം:", cart_checkout: "ചെക്കൗട്ടിലേക്ക് പോകുക", add_to_cart: "കാർട്ടിലേക്ക് ചേർക്കുക",
+                footer_text: "&copy; 2024 ഗ്ലോബൽഷോപ്പ്. എല്ലാ അവകാശങ്ങളും സംരക്ഷിച്ചിരിക്കുന്നു."
+            },
+            japan: {
+                language: 'ja', direction: 'ltr',
+                logo: "グローバルショップ", search_placeholder: "商品を検索...", search_button: "検索",
+                category_all: "全ての商品", category_electronics: "電子機器", category_fashion: "ファッション", category_home: "ホーム＆キッチン",
+                product1_title: "ワイヤレスヘッドホン", product1_desc: "アクティブノイズキャンセリング機能付きのハイファイサウンド。",
+                product2_title: "スマートウォッチ", product2_desc: "フィットネスを追跡し、外出先でも接続を保ちます。",
+                product3_title: "4Kウェブカメラ", product3_desc: "プロフェッショナルなストリーミング用の鮮明な映像。",
+                product4_title: "ランニングシューズ", product4_desc: "あらゆる地形に対応する軽量で快適な履き心地。",
+                product5_title: "レザージャケット", product5_desc: "現代的な耐久性を備えたクラシックなスタイル。",
+                product6_title: "コーヒーメーカー", product6_desc: "毎朝、完璧な一杯を淹れます。",
+                product7_title: "ブレンダー", product7_desc: "スムージーやスープのためのパワフルなモーター。",
+                product8_title: "ラップトップ", product8_desc: "仕事と遊びのためのハイパフォーマンスラップトップ。",
+                product9_title: "ドローン", product9_desc: "素晴らしい空撮写真やビデオを撮影。",
+                product10_title: "スマートフォン", product10_desc: "最新のモバイルテクノロジー。",
+                product11_title: "コットンTシャツ", product11_desc: "毎日の着用に快適で通気性が良い。",
+                product12_title: "デニムジーンズ", product12_desc: "あらゆる場面に対応するクラシックなフィット。",
+                product13_title: "サングラス", product13_desc: "スタイルで目を保護。",
+                product14_title: "電子レンジ", product14_desc: "手早く簡単な食事の準備。",
+                product15_title: "トースター", product15_desc: "毎回完璧な焼き色のトースト。",
+                product16_title: "ディナープレートセット", product16_desc: "食卓にエレガントなデザイン。",
+                cart_title: "ショッピングカート", cart_empty_message: "あなたのカートは空です。", cart_subtotal: "小計:", cart_checkout: "チェックアウトに進む", add_to_cart: "カートに追加",
+                footer_text: "&copy; 2024 グローバルショップ. すべての権利を保有。"
+            },
+            china: {
+                language: 'zh', direction: 'ltr',
+                logo: "全球商店", search_placeholder: "搜索产品...", search_button: "搜索",
+                category_all: "所有产品", category_electronics: "电子产品", category_fashion: "时尚", category_home: "家居与厨房",
+                product1_title: "无线耳机", product1_desc: "具有主动降噪功能的高保真音质。",
+                product2_title: "智能手表", product2_desc: "追踪您的健身状况，随时随地保持联系。",
+                product3_title: "4K网络摄像头", product3_desc: "专业直播的清晰视频。",
+                product4_title: "跑鞋", product4_desc: "轻便舒适，适用于任何地形。",
+                product5_title: "皮夹克", product5_desc: "兼具经典风格与现代耐用性。",
+                product6_title: "咖啡机", product6_desc: "每天早晨冲泡一杯完美的咖啡。",
+                product7_title: "搅拌机", product7_desc: "制作冰沙和汤的强大马达。",
+                product8_title: "笔记本电脑", product8_desc: "用于工作和游戏的高性能笔记本电脑。",
+                product9_title: "无人机", product9_desc: "捕捉令人惊叹的航拍照片和视频。",
+                product10_title: "智能手机", product10_desc: "最新的移动技术。",
+                product11_title: "棉T恤", product11_desc: "柔软、透气，非常适合日常穿着。",
+                product12_title: "牛仔裤", product12_desc: "适合任何场合的经典版型。",
+                product13_title: "太阳镜", product13_desc: "时尚地保护您的眼睛。",
+                product14_title: "微波炉", product14_desc: "快速简便的膳食准备。",
+                product15_title: "烤面包机", product15_desc: "每次都能烤出完美的棕色面包。",
+                product16_title: "餐盘套装", product16_desc: "为您的餐桌增添优雅设计。",
+                cart_title: "购物车", cart_empty_message: "您的购物车是空的。", cart_subtotal: "小计:", cart_checkout: "前往结账", add_to_cart: "加入购物车",
+                footer_text: "&copy; 2024 全球商店。保留所有权利。"
+            },
+            spain: {
+                language: 'es', direction: 'ltr',
+                logo: "TiendaGlobal", search_placeholder: "Buscar productos...", search_button: "Buscar",
+                category_all: "Todos los Productos", category_electronics: "Electrónica", category_fashion: "Moda", category_home: "Hogar y Cocina",
+                product1_title: "Auriculares Inalámbricos", product1_desc: "Sonido de alta fidelidad con cancelación activa de ruido.",
+                product2_title: "Reloj Inteligente", product2_desc: "Controla tu forma física y mantente conectado sobre la marcha.",
+                product3_title: "Cámara Web 4K", product3_desc: "Video nítido para streaming profesional.",
+                product4_title: "Zapatillas para Correr", product4_desc: "Ligeras y cómodas para cualquier terreno.",
+                product5_title: "Chaqueta de Cuero", product5_desc: "Estilo clásico con durabilidad moderna.",
+                product6_title: "Cafetera", product6_desc: "Prepara la taza perfecta cada mañana.",
+                product7_title: "Licuadora", product7_desc: "Motor potente para batidos y sopas.",
+                product8_title: "Portátil", product8_desc: "Portátil de alto rendimiento para trabajo y juego.",
+                product9_title: "Dron", product9_desc: "Captura fotos y videos aéreos impresionantes.",
+                product10_title: "Smartphone", product10_desc: "La última tecnología móvil.",
+                product11_title: "Camiseta de Algodón", product11_desc: "Suave, transpirable y perfecta para el uso diario.",
+                product12_title: "Pantalones Vaqueros", product12_desc: "Un ajuste clásico para cualquier ocasión.",
+                product13_title: "Gafas de Sol", product13_desc: "Protege tus ojos con estilo.",
+                product14_title: "Horno de Microondas", product14_desc: "Preparación de comidas rápida y fácil.",
+                product15_title: "Tostadora", product15_desc: "Tostadas perfectamente doradas cada vez.",
+                product16_title: "Juego de Platos de Cena", product16_desc: "Diseño elegante para tu mesa de comedor.",
+                cart_title: "Carrito de Compras", cart_empty_message: "Tu carrito está vacío.", cart_subtotal: "Subtotal:", cart_checkout: "Proceder al Checkout", add_to_cart: "Añadir al Carrito",
+                footer_text: "&copy; 2024 TiendaGlobal. Todos los derechos reservados."
+            },
+            france: {
+                language: 'fr', direction: 'ltr',
+                logo: "BoutiqueMonde", search_placeholder: "Rechercher des produits...", search_button: "Rechercher",
+                category_all: "Tous les Produits", category_electronics: "Électronique", category_fashion: "Mode", category_home: "Maison & Cuisine",
+                product1_title: "Écouteurs Sans Fil", product1_desc: "Son haute fidélité avec réduction active du bruit.",
+                product2_title: "Montre Connectée", product2_desc: "Suivez votre forme physique et restez connecté en déplacement.",
+                product3_title: "Webcam 4K", product3_desc: "Vidéo cristalline pour le streaming professionnel.",
+                product4_title: "Chaussures de Course", product4_desc: "Légères et confortables pour tout terrain.",
+                product5_title: "Blouson en Cuir", product5_desc: "Style classique avec une durabilité moderne.",
+                product6_title: "Machine à Café", product6_desc: "Préparez la tasse parfaite chaque matin.",
+                product7_title: "Mixeur", product7_desc: "Moteur puissant pour les smoothies et les soupes.",
+                product8_title: "Ordinateur Portable", product8_desc: "Ordinateur portable haute performance pour le travail et le jeu.",
+                product9_title: "Drone", product9_desc: "Capturez des photos et vidéos aériennes époustouflantes.",
+                product10_title: "Smartphone", product10_desc: "La dernière technologie mobile.",
+                product11_title: "T-shirt en Coton", product11_desc: "Doux, respirant et parfait pour un usage quotidien.",
+                product12_title: "Jean en Denim", product12_desc: "Une coupe classique pour toute occasion.",
+                product13_title: "Lunettes de Soleil", product13_desc: "Protégez vos yeux avec style.",
+                product14_title: "Four à Micro-ondes", product14_desc: "Préparation des repas rapide et facile.",
+                product15_title: "Grille-pain", product15_desc: "Des toasts parfaitement dorés à chaque fois.",
+                product16_title: "Service de Table", product16_desc: "Design élégant pour votre table à manger.",
+                cart_title: "Panier", cart_empty_message: "Votre panier est vide.", cart_subtotal: "Sous-total:", cart_checkout: "Passer à la caisse", add_to_cart: "Ajouter au panier",
+                footer_text: "&copy; 2024 BoutiqueMonde. Tous droits réservés."
+            },
+            uae: {
+                language: 'ar', direction: 'rtl',
+                logo: "متجر عالمي", search_placeholder: "البحث عن المنتجات...", search_button: "بحث",
+                category_all: "كل المنتجات", category_electronics: "إلكترونيات", category_fashion: "أزياء", category_home: "المنزل والمطبخ",
+                product1_title: "سماعات لاسلكية", product1_desc: "صوت عالي الدقة مع إلغاء الضوضاء النشط.",
+                product2_title: "ساعة ذكية", product2_desc: "تتبع لياقتك وابق على اتصال أثناء التنقل.",
+                product3_title: "كاميرا ويب 4K", product3_desc: "فيديو واضح للبث الاحترافي.",
+                product4_title: "أحذية الجري", product4_desc: "خفيفة الوزن ومريحة لأي تضاريس.",
+                product5_title: "سترة جلد", product5_desc: "طراز كلاسيكي مع متانة حديثة.",
+                product6_title: "صانعة قهوة", product6_desc: "تحضير الكوب المثالي كل صباح.",
+                product7_title: "خلاط", product7_desc: "محرك قوي للعصائر والشوربات.",
+                product8_title: "حاسوب محمول", product8_desc: "حاسوب محمول عالي الأداء للعمل واللعب.",
+                product9_title: "طائرة بدون طيار", product9_desc: "التقط صورًا ومقاطع فيديو جوية مذهلة.",
+                product10_title: "هاتف ذكي", product10_desc: "أحدث تقنيات الهاتف المحمول.",
+                product11_title: "تي شيرت قطني", product11_desc: "ناعم وقابل للتنفس ومثالي للاستخدام اليومي.",
+                product12_title: "جينز", product12_desc: "مقاس كلاسيكي مناسب لكل المناسبات.",
+                product13_title: "نظارات شمسية", product13_desc: "احمِ عينيك بأناقة.",
+                product14_title: "فرن ميكروويف", product14_desc: "تحضير سريع وسهل للوجبات.",
+                product15_title: "محمصة خبز", product15_desc: "خبز محمص باللون البني المثالي في كل مرة.",
+                product16_title: "طقم أطباق طعام", product16_desc: "تصميم أنيق لطاولة طعامك.",
+                cart_title: "عربة التسوق", cart_empty_message: "عربة التسوق الخاصة بك فارغة.", cart_subtotal: "المجموع الفرعي:", cart_checkout: "المتابعة إلى الدفع", add_to_cart: "أضف إلى السلة",
+                footer_text: "&copy; 2024 متجر عالمي. جميع الحقوق محفوظة."
+            }
+        };
+
+        // --- SCRIPT LOGIC ---
+        const countrySelector = document.getElementById('countrySelector');
+        const bodyElement = document.body;
+        const htmlElement = document.documentElement;
+        const productGrid = document.getElementById('productGrid');
+        const categoryNav = document.querySelector('.category-nav');
+        const cartIcon = document.getElementById('cartIcon');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartCloseBtn = document.getElementById('cartCloseBtn');
+        const cartItemsContainer = document.getElementById('cartItems');
+        const cartCountElement = document.getElementById('cartCount');
+        const cartSubtotalElement = document.getElementById('cartSubtotal');
+
+        let currentTranslations = {};
+        let activeCategory = 'all';
+        let cart = [];
+
+        function renderProducts(category = 'all') {
+            const productsToShow = category === 'all' ? allProducts : allProducts.filter(p => p.category === category);
+            productGrid.innerHTML = '';
+            productsToShow.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.img}" alt="Product Image">
+                    <h3>${currentTranslations[product.title_key] || ''}</h3>
+                    <p>${currentTranslations[product.desc_key] || ''}</p>
+                    <button data-product-id="${product.id}" data-i18n="add_to_cart">${currentTranslations['add_to_cart'] || ''}</button>
+                `;
+                productGrid.appendChild(card);
+            });
+        }
+
+        function setActiveCategoryLink(category) {
+            categoryNav.querySelectorAll('a').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('data-category') === category);
+            });
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCountElement.textContent = totalItems;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `<p class="cart-empty-message">${currentTranslations['cart_empty_message']}</p>`;
+                cartSubtotalElement.textContent = "$0.00";
+                return;
+            }
+
+            let subtotal = 0;
+            cartItemsContainer.innerHTML = '';
+            cart.forEach(cartItem => {
+                const product = allProducts.find(p => p.id === cartItem.productId);
+                if (!product) return;
+
+                const itemTotal = product.price * cartItem.quantity;
+                subtotal += itemTotal;
+
+                const cartItemElement = document.createElement('div');
+                cartItemElement.className = 'cart-item';
+                cartItemElement.innerHTML = `
+                    <img src="${product.img}" alt="${currentTranslations[product.title_key]}">
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${currentTranslations[product.title_key]}</div>
+                        <div class="cart-item-price">$${product.price.toFixed(2)}</div>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button data-action="decrease" data-product-id="${product.id}">-</button>
+                        <span>${cartItem.quantity}</span>
+                        <button data-action="increase" data-product-id="${product.id}">+</button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(cartItemElement);
+            });
+            cartSubtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+        }
+
+        function addToCart(productId) {
+            const existingItem = cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ productId, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        function changeQuantity(productId, action) {
+            const itemIndex = cart.findIndex(item => item.productId === productId);
+            if (itemIndex === -1) return;
+
+            if (action === 'increase') {
+                cart[itemIndex].quantity++;
+            } else if (action === 'decrease') {
+                cart[itemIndex].quantity--;
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+            }
+            updateCartUI();
+        }
+
+        function applyLocalization(localeKey) {
+            const locale = translations[localeKey];
+            if (!locale) return;
+            currentTranslations = locale;
+
+            htmlElement.lang = locale.language || 'en';
+            htmlElement.dir = locale.direction || 'ltr';
+
+            const baseCountry = localeKey.split('-')[0];
+            bodyElement.className = '';
+            bodyElement.classList.add(`theme-${baseCountry}`);
+            
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (locale[key]) element.innerHTML = locale[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (locale[key]) element.placeholder = locale[key];
+            });
+            
+            renderProducts(activeCategory);
+            updateCartUI();
+        }
+
+        
+
+        // Event Listeners
+        countrySelector.addEventListener('change', (e) => applyLocalization(e.target.value));
+        categoryNav.addEventListener('click', (e) => {
+            if (e.target.tagName === 'A') {
+                e.preventDefault();
+                activeCategory = e.target.getAttribute('data-category');
+                setActiveCategoryLink(activeCategory);
+                renderProducts(activeCategory);
+            }
+        });
+        productGrid.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON' && e.target.dataset.productId) {
+                addToCart(parseInt(e.target.dataset.productId));
+            }
+        });
+        cartItemsContainer.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON' && e.target.dataset.action && e.target.dataset.productId) {
+                changeQuantity(parseInt(e.target.dataset.productId), e.target.dataset.action);
+            }
+        });
+        cartIcon.addEventListener('click', () => cartSidebar.classList.add('open'));
+        cartCloseBtn.addEventListener('click', () => cartSidebar.classList.remove('open'));
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            applyLocalization('usa');
+        });
+
+    </script>
+</body>
+</html>
